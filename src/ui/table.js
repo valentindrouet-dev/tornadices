@@ -4,18 +4,18 @@
 // image, mais chaque bloc ne se reconstruit que si son contenu a changé : sans
 // cela les boutons seraient remplacés entre l'appui et le relâchement du clic.
 
-import { h, remplacer, duree, vider } from './dom.js?v=2.19';
+import { h, remplacer, duree, vider } from './dom.js?v=2.20';
 import {
   faceDe, suiteSymboles, emblemeEquipe, pastilleSymbole, JETONS_EMBLEME, faceCarteSens,
-} from './icons.js?v=2.19';
-import { Moteur } from '../core/engine.js?v=2.19';
-import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.19';
-import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.19';
-import { ajouterHistorique, store } from './store.js?v=2.19';
-import { enregistrerPartie } from './resultats.js?v=2.19';
-import { aller } from './app.js?v=2.19';
-import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.19';
-import { carteTornadeDessinee } from './carte-tornade.js?v=2.19';
+} from './icons.js?v=2.20';
+import { Moteur } from '../core/engine.js?v=2.20';
+import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.20';
+import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.20';
+import { ajouterHistorique, store } from './store.js?v=2.20';
+import { enregistrerPartie } from './resultats.js?v=2.20';
+import { aller } from './app.js?v=2.20';
+import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.20';
+import { carteTornadeDessinee } from './carte-tornade.js?v=2.20';
 
 let moteur = null;
 let vitesse = 1;
@@ -85,7 +85,7 @@ function alerteDesCombos(dispo) {
  * On reprend la même mise en avant, sans toucher au texte de la carte — il
  * reste une simple phrase dans la configuration.
  */
-const MOTS_EN_AVANT = /(cartes? Tornade|Cow-?boy|Vaches|Poules|Budies|Nadoes|manche suivante)/gi;
+const MOTS_EN_AVANT = /(cartes? Tornade|Cow-?boy|Docteur|Vaches|Poules|Budies|Nadoes|manche suivante)/gi;
 
 /** Le Jeton Équipe imprimé. */
 function dessinJeton(equipe) {

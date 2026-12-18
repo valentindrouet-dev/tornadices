@@ -2,6 +2,14 @@
 // Versions ; `node scripts/version.mjs <version> "note" …` y ajoute une entrée.
 export const CHANGELOG = [
   {
+    version: '2.20',
+    date: '18/12/2026',
+    notes: [
+      "Six nouvelles cartes Tornade, avec leurs textes imprimés et leurs effets joués par le moteur : la Tornade d’Équilibrage (le Cow-Boy — le Docteur en thème Engins — doit sauver un jeton de plus), la Tornade Frénétique (on relance ses dés deux par deux), la Tornade à la Noix (l’équipe qui a le plus de cartes doit sauver un jeton de plus), la Tornade Hurlante (après avoir sauvé un jeton, on se rendort), la Tornade Soporifique (l’équipe qui a le moins de cartes commence réveillée) et la Tornade Injuste (l’équipe qui a le moins de cartes doit sauver un jeton de moins, un au minimum).",
+      "Elles entrent dans la pioche et se cochent ou se décochent dans les Réglages, comme les autres. À égalité, toutes les équipes à égalité sont concernées ; le joueur seul compte comme une équipe. Sans joueur seul à la table, la Tornade d’Équilibrage n’a pas d’effet, et les Réglages le signalent.",
+    ],
+  },
+  {
     version: '2.19',
     date: '25/11/2026',
     notes: [

@@ -46,8 +46,8 @@ verifier('un réglage se lit comme un écart',
   ecartsDeRegles({ jetons: { 6: 1 } }, {}, 6).length === 1 && ecartsDeRegles({ jetons: { 6: 1 } }, {}, 4).length === 0);
 verifier('réglages hors bornes ramenés', configDepuis({ desParLot: 99, lots: { 4: -3 } }, 4).desParLot === 12
   && configDepuis({ lots: { 4: -3 } }, 4).lots === 1 && configDepuis({}, 9).nbJoueurs === 6);
-verifier('le paquet : 11 cartes imprimées, Silencieuse et Jalouse',
-  CARTES.map((c) => c.id).join() === 'chauffe,paisible,maladroite,tricheurs,chapardeuse,siecle,mega,sommeil,vaches,poules,reveilEquipe,silencieuse,jalouse'
+verifier('le paquet : 17 cartes imprimées, Silencieuse et Jalouse',
+  CARTES.map((c) => c.id).join() === 'chauffe,paisible,maladroite,tricheurs,chapardeuse,siecle,mega,sommeil,vaches,poules,reveilEquipe,silencieuse,jalouse,equilibrage,frenetique,noix,hurlante,soporifique,injuste'
   && CARTES_PAR_ID.chauffe.texte === 'Jouez cette Carte Tornade en premier');
 verifier('combinaison vide jamais servie', !comboServie({ soleil: 5 }, {}) && comboServie({ soleil: 3 }, { soleil: 3 }));
 
@@ -223,7 +223,75 @@ console.log('\nCartes Tornade');
   while (!v.termine && v.manche < 3) v.avancerJusqua(v.now + 500);
   verifier('Tornade de Vaches : double pour les Bleus seulement',
     gagnees(v, v.statsManches[1].vainqueur === 'bleu' ? 2 : 1));
-  verifier('toutes les cartes ont un nom et un texte', CARTES.every((x) => x.nom && x.texte) && CARTES.length === 13);
+  verifier('toutes les cartes ont un nom et un texte', CARTES.every((x) => x.nom && x.texte) && CARTES.length === 19);
+}
+
+// ── 5 bis. Les six Tornades de décembre ──────────────────────────────────────
+console.log('\nTornades d’Équilibrage, Frénétique, à la Noix, Hurlante, Soporifique, Injuste');
+{
+  // Une manche de Chauffe, puis la carte : en manche 2, une équipe a déjà une carte.
+  const enManche2 = (id, nb, graine) => {
+    const m = new Moteur(avecCarte(id, nb), ia(nb), graine);
+    while (!m.termine && m.manche < 2) m.avancerJusqua(m.now + 300);
+    return m;
+  };
+  const base = (m, e) => (e.id === 'vert' ? m.cfg.jetonsVert : m.cfg.jetons);
+  let equi = true, noix = true, injuste = true, sopo = true, essais = 0;
+  for (let g = 0; g < 25; g++) {
+    const nb = g % 2 ? 5 : 4;
+    const e1 = enManche2('equilibrage', nb, `eq-${g}`);
+    for (const e of Object.values(e1.equipes)) if (e.objectif !== base(e1, e) + (e.id === 'vert' ? 1 : 0)) equi = false;
+    const n = enManche2('noix', nb, `noix-${g}`);
+    const max = Math.max(...Object.values(n.equipes).map((e) => e.cartes.length));
+    for (const e of Object.values(n.equipes)) if (e.objectif !== base(n, e) + (max > 0 && e.cartes.length === max ? 1 : 0)) noix = false;
+    const i = enManche2('injuste', nb, `inj-${g}`);
+    const min = Math.min(...Object.values(i.equipes).map((e) => e.cartes.length));
+    for (const e of Object.values(i.equipes)) if (e.objectif !== Math.max(1, base(i, e) - (e.cartes.length === min ? 1 : 0))) injuste = false;
+    const so = enManche2('soporifique', nb, `sop-${g}`);
+    if (so.manche === 2 && !so.termine) {
+      essais++;
+      const minS = Math.min(...Object.values(so.equipes).map((e) => e.cartes.length));
+      // Juste après l'ouverture de la manche : les dernières sont debout, les autres non.
+      const m2 = new Moteur(avecCarte('soporifique', nb), ia(nb), `sop-${g}`);
+      m2.onDebutManche = ({ manche }) => {
+        if (manche !== 2) return;
+        for (const j of m2.joueurs) if (j.eveille !== (m2.equipes[j.equipe].cartes.length === minS)) sopo = false;
+      };
+      while (!m2.termine && m2.manche < 2) m2.avancerJusqua(m2.now + 300);
+    }
+  }
+  verifier('Équilibrage : le joueur seul doit sauver un jeton de plus', equi);
+  verifier('à la Noix : l’équipe en tête (et les ex æquo) doit sauver un jeton de plus', noix);
+  verifier('Injuste : les dernières sauvent un jeton de moins, jamais moins d’un', injuste);
+  verifier('Soporifique : les dernières commencent réveillées', sopo && essais > 5);
+
+  // Frénétique : jamais plus de deux dés relancés à la fois, hors lot neuf.
+  const f = enManche2('frenetique', 4, 'fren');
+  let deux = true, vus = 0;
+  const lancer = f._demarrerLancer.bind(f);
+  f._demarrerLancer = (j, idx) => {
+    const neuf = j.lots[0] && j.lots[0].des.some((d) => d.sym === null);
+    const res = lancer(j, idx);
+    const n = j.lots[0] ? j.lots[0].des.filter((d) => d.roule).length : 0;
+    if (!neuf && res) { vus++; if (n > 2) deux = false; }
+    return res;
+  };
+  f.jouerJusquAuBout();
+  verifier('Frénétique : deux dés à la fois au plus', deux && vus > 20);
+
+  // Hurlante : un jeton sauvé qui ne finit pas la manche rendort le joueur.
+  let rendormi = 0, reste = true;
+  for (let g = 0; g < 10; g++) {
+    const h = enManche2('hurlante', 6, `hur-${g}`);
+    const abri = h._abri.bind(h);
+    h._abri = (j) => {
+      const fin = h.equipes[j.equipe].abris + 1 >= h.equipes[j.equipe].objectif;
+      abri(j);
+      if (h.carte && h.carte.id === 'hurlante' && !fin) { if (j.eveille) reste = false; else rendormi++; }
+    };
+    h.jouerJusquAuBout();
+  }
+  verifier('Hurlante : on se rendort après un jeton sauvé', reste && rendormi > 0);
 }
 
 // ── 6. Probabilités : le calcul exact et le moteur disent la même chose ──────

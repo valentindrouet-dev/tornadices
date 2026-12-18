@@ -93,7 +93,7 @@ export const CARTES = [
   // Toujours la première de la partie. Elle se gagne comme les autres.
   { id: 'chauffe', nom: 'Tornade de Chauffe', texte: 'Jouez cette Carte Tornade en premier', premiere: true },
   { id: 'paisible', nom: 'Tornade Paisible', texte: 'Vous ne pouvez relancer les dés que UN par UN',
-    passif: { unParUn: true } },
+    passif: { relanceMax: 1 } },
   { id: 'maladroite', nom: 'Tornade Maladroite', texte: 'Vous lancez les dés de votre autre Main',
     passif: { lenteur: 1.35 } },
   { id: 'tricheurs', nom: 'Tornade des Tricheurs',
@@ -118,6 +118,20 @@ export const CARTES = [
     texte: 'Interdit de parler : un joueur qui parle passe immédiatement son lot', physique: true },
   { id: 'jalouse', nom: 'Tornade Jalouse', texte: 'L’équipe qui mène doit réussir 1 Abri de plus',
     passif: { abriMeneur: 1 } },
+  // Les « équipes » ci-dessous comptent aussi le joueur seul (Cow-boy / Docteur).
+  // À égalité, toutes les équipes à égalité sont concernées.
+  { id: 'equilibrage', nom: 'Tornade d’Équilibrage', texte: 'Le Cow-Boy doit sauver +1 Jeton',
+    passif: { jetonsVert: 1 } },
+  { id: 'frenetique', nom: 'Tornade Frénétique', texte: 'Vous devez relancer vos dés 2 par 2',
+    passif: { relanceMax: 2 } },
+  { id: 'noix', nom: 'Tornade à la Noix', texte: 'L’équipe avec le plus de Cartes Tornade doit sauver +1 Jeton',
+    passif: { jetonsMeneurs: 1 } },
+  { id: 'hurlante', nom: 'Tornade Hurlante', texte: 'Après avoir sauvé 1 Jeton, vous vous rendormez',
+    passif: { rendortApresAbri: true } },
+  { id: 'soporifique', nom: 'Tornade Soporifique', texte: 'L’équipe avec le moins de Cartes Tornade commence réveillée',
+    passif: { derniersEveilles: true } },
+  { id: 'injuste', nom: 'Tornade Injuste', texte: 'L’équipe avec le moins de Cartes Tornade doit sauver -1 Jeton (1 Jeton minimum)',
+    passif: { jetonsDerniers: -1 } },
 ];
 export const CARTES_PAR_ID = Object.fromEntries(CARTES.map((c) => [c.id, c]));
 
@@ -131,6 +145,7 @@ export function requisCarte(cfg, carte) {
 /** Ce qu'il faut savoir d'une carte à cette table, ou ''. */
 export function noteCarte(carte, cfg) {
   if (carte.physique) return 'Carte de table : à l’écran, la manche se joue normalement.';
+  if (carte.passif && carte.passif.jetonsVert && cfg.nbJoueurs % 2 === 0) return 'Sans joueur seul à cette table : sans effet.';
   const des = tailleRequis(requisCarte(cfg, carte));
   return des > cfg.desParLot ? `Demande ${des} dés : impossible avec des lots de ${cfg.desParLot}.` : '';
 }

@@ -4,7 +4,7 @@
 // restent les mêmes. `appliquerTheme` réécrit en place les objets de config.js,
 // que toutes les pages lisent déjà.
 
-import { EQUIPES, COMBOS, CARTES_PAR_ID } from './config.js?v=2.19';
+import { EQUIPES, COMBOS, CARTES_PAR_ID } from './config.js?v=2.20';
 
 export const THEMES = {
   ranch: { id: 'ranch', nom: 'Ranch' },
@@ -29,6 +29,7 @@ const VALEURS = {
     },
     cartes: {
       vaches: { nom: 'Tornade de Vaches', texte: 'Les Vaches gagnent 2 Cartes Tornade à cette manche' },
+      equilibrage: { texte: 'Le Cow-Boy doit sauver +1 Jeton' },
       poules: { nom: 'Tornade de Poules', texte: 'Les Poules gagnent 2 Cartes Tornade à cette manche' },
     },
     mots: {
@@ -51,6 +52,7 @@ const VALEURS = {
     },
     cartes: {
       vaches: { nom: 'Tornade des Nadoes', texte: 'Les Nadoes gagnent 2 Cartes Tornade à cette manche' },
+      equilibrage: { texte: 'Le Docteur doit sauver +1 Jeton' },
       poules: { nom: 'Tornade des Budies', texte: 'Les Budies gagnent 2 Cartes Tornade à cette manche' },
     },
     mots: {

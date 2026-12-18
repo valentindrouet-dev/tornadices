@@ -1,18 +1,18 @@
 // Coquille de l'application : barre supérieure et routage par ancre.
 
-import { h, remplacer } from './dom.js?v=2.19';
-import { VERSION } from '../version.js?v=2.19';
-import { vueAccueil } from './accueil.js?v=2.19';
-import { vueTable, partieEnCours } from './table.js?v=2.19';
-import { vueLabo } from './labo.js?v=2.19';
-import { vueReglages } from './reglages.js?v=2.19';
-import { vueHistorique } from './historique.js?v=2.19';
-import { vueVersions } from './versions.js?v=2.19';
-import { vueRegles } from './regles.js?v=2.19';
-import { vueLore } from './lore.js?v=2.19';
-import { store } from './store.js?v=2.19';
-import { THEMES, appliquerTheme, themeActuel, renommerConfig } from '../core/themes.js?v=2.19';
-import { vueResultats } from './resultats.js?v=2.19';
+import { h, remplacer } from './dom.js?v=2.20';
+import { VERSION } from '../version.js?v=2.20';
+import { vueAccueil } from './accueil.js?v=2.20';
+import { vueTable, partieEnCours } from './table.js?v=2.20';
+import { vueLabo } from './labo.js?v=2.20';
+import { vueReglages } from './reglages.js?v=2.20';
+import { vueHistorique } from './historique.js?v=2.20';
+import { vueVersions } from './versions.js?v=2.20';
+import { vueRegles } from './regles.js?v=2.20';
+import { vueLore } from './lore.js?v=2.20';
+import { store } from './store.js?v=2.20';
+import { THEMES, appliquerTheme, themeActuel, renommerConfig } from '../core/themes.js?v=2.20';
+import { vueResultats } from './resultats.js?v=2.20';
 
 const ROUTES = {
   '': vueAccueil,

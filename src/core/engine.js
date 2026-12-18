@@ -8,12 +8,12 @@
 // jamais son lot sans combinaison. Un lot qui arrive chez un joueur qui en
 // tient déjà un le force à passer le sien : c'est le tourbillon.
 
-import { makeRng } from './rng.js?v=2.19';
+import { makeRng } from './rng.js?v=2.20';
 import {
   CARTES_PAR_ID, PROFILS_IA, PROFIL_HUMAIN, profilIA, placement, comboServie,
   requisCarte, nomDansPhrase, PRIORITE_COMBOS, SYMBOLE_FIGE,
-} from './config.js?v=2.19';
-import { MOTS, cri } from './themes.js?v=2.19';
+} from './config.js?v=2.20';
+import { MOTS, cri } from './themes.js?v=2.20';
 
 // Le symbole qu'il faut garder pour viser chaque combinaison de base.
 const SYMBOLE_DE_COMBO = { reveil: 'soleil', abri: 'grange', sommeil: 'lune', envol: 'tornade' };
@@ -141,13 +141,23 @@ export class Moteur {
       j.eveille = false; j.lots = []; j.lancersLot = 0; j.attente = null;
       j.planifie = false; j.fige = false; j.departEnAttente = null; j.objectif = null;
     }
-    // Les Jetons Équipe reviennent sur la carte Tornade. Tornade Jalouse :
-    // l'équipe seule en tête en a un de plus à récupérer.
-    const meneur = this.passif.abriMeneur ? this._seulEnTete() : null;
+    // Les Jetons Équipe reviennent sur la carte Tornade, au nombre que la carte
+    // du jour ajuste : Jalouse (seule en tête +1), à la Noix (en tête +1),
+    // Injuste (dernières −1, au moins 1), d'Équilibrage (joueur seul +1).
+    const p = this.passif;
+    const meneur = p.abriMeneur ? this._seulEnTete() : null;
+    const tete = p.jetonsMeneurs ? this._extremes('max') : [];
+    const queue = p.jetonsDerniers || p.derniersEveilles ? this._extremes('min') : [];
     for (const e of Object.values(this.equipes)) {
       e.abris = 0;
-      e.objectif = (e.id === 'vert' ? this.cfg.jetonsVert : this.cfg.jetons) + (e === meneur ? this.passif.abriMeneur : 0);
+      let n = (e.id === 'vert' ? this.cfg.jetonsVert : this.cfg.jetons) + (e === meneur ? p.abriMeneur : 0);
+      if (tete.includes(e)) n += p.jetonsMeneurs;
+      if (p.jetonsDerniers && queue.includes(e)) n += p.jetonsDerniers;
+      if (p.jetonsVert && e.id === 'vert') n += p.jetonsVert;
+      e.objectif = Math.max(1, n);
     }
+    // Tornade Soporifique : l'équipe qui a le moins de cartes commence réveillée.
+    if (p.derniersEveilles) for (const j of this.joueurs) if (queue.some((e) => e.id === j.equipe)) j.eveille = true;
     const porteurs = this._porteursDeDepart();
     for (const pid of porteurs) {
       this.joueurs[pid]._lotDepuis = this.now;
@@ -175,6 +185,19 @@ export class Moteur {
     const rang = (j) => (j.equipe === this.equipeDes ? 0 : j.equipe === 'vert' ? 1 : 2);
     return this.joueurs.slice().sort((a, b) => rang(a) - rang(b) || a.id - b.id)
       .slice(0, nbLots).map((j) => j.id);
+  }
+
+  /**
+   * Les équipes qui ont le plus (`max`) ou le moins (`min`) de cartes Tornade,
+   * toutes celles à égalité comprises. « Le plus » ne désigne personne tant que
+   * personne n'a de carte.
+   */
+  _extremes(sens) {
+    const equipes = Object.values(this.equipes);
+    const nb = equipes.map((e) => e.cartes.length);
+    const cible = sens === 'max' ? Math.max(...nb) : Math.min(...nb);
+    if (sens === 'max' && cible === 0) return [];
+    return equipes.filter((e) => e.cartes.length === cible);
   }
 
   /** L'équipe seule en tête aux cartes, ou rien en cas d'égalité. */
@@ -424,7 +447,8 @@ export class Moteur {
     });
     if (!cible.length) return false;
     // Tornade Paisible : un seul dé à la fois.
-    if (this.passif.unParUn && !premier) cible = [cible[0]];
+    // Tornade Paisible : un dé à la fois ; Frénétique : deux par deux.
+    if (this.passif.relanceMax && !premier) cible = cible.slice(0, this.passif.relanceMax);
     const duree = Math.max(60, this._varier(this.cfg.dureeLancer * (this.passif.lenteur || 1)));
     for (const i of cible) { lot.des[i].roule = true; lot.des[i].finRoule = this.now + duree; }
     lot.lance = false;
@@ -617,6 +641,12 @@ export class Moteur {
     this._flash('abri', j.id);
     if (this.onJeton) this.onJeton(j.id, j.equipe);
     const reste = eq.objectif - eq.abris;
+    // Tornade Hurlante : après avoir sauvé un jeton, on se rendort.
+    if (reste > 0 && this.passif.rendortApresAbri) {
+      j.eveille = false;
+      j.stats.foisEndormi++;
+      this._flash('endormi', j.id);
+    }
     if (reste <= 0) { this._finManche(j.equipe, { joueur: j, raison: 'abri' }); return; }
     this._annoncer(`${cri(this._nomCombo('abri'))} Encore ${reste}`, 'vert', j.id);
     this._log(`${j.nom} récupère un Jeton Équipe — ${nomDansPhrase(j.equipe).nom} : `
