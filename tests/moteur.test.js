@@ -46,8 +46,8 @@ verifier('un réglage se lit comme un écart',
   ecartsDeRegles({ jetons: { 6: 1 } }, {}, 6).length === 1 && ecartsDeRegles({ jetons: { 6: 1 } }, {}, 4).length === 0);
 verifier('réglages hors bornes ramenés', configDepuis({ desParLot: 99, lots: { 4: -3 } }, 4).desParLot === 12
   && configDepuis({ lots: { 4: -3 } }, 4).lots === 1 && configDepuis({}, 9).nbJoueurs === 6);
-verifier('le paquet : 17 cartes imprimées, Silencieuse et Jalouse',
-  CARTES.map((c) => c.id).join() === 'chauffe,paisible,maladroite,tricheurs,chapardeuse,siecle,mega,sommeil,vaches,poules,reveilEquipe,silencieuse,jalouse,equilibrage,frenetique,noix,hurlante,soporifique,injuste'
+verifier('le paquet : 17 cartes imprimées et la Silencieuse',
+  CARTES.map((c) => c.id).join() === 'chauffe,paisible,maladroite,tricheurs,chapardeuse,siecle,mega,sommeil,vaches,poules,reveilEquipe,silencieuse,equilibrage,frenetique,noix,hurlante,soporifique,injuste'
   && CARTES_PAR_ID.chauffe.texte === 'Jouez cette Carte Tornade en premier');
 verifier('combinaison vide jamais servie', !comboServie({ soleil: 5 }, {}) && comboServie({ soleil: 3 }, { soleil: 3 }));
 
@@ -184,7 +184,7 @@ console.log('\nCartes Tornade');
   verifier('Réveil : toute l’équipe se réveille, pas les autres',
     m.joueurs.every((j) => j.eveille === (j.equipe === lanceur.equipe)));
 
-  let double = true, vole = false, jalouse = false, combos = { mega: 0, sommeil: 0, reveilEquipe: 0 };
+  let double = true, vole = false, combos = { mega: 0, sommeil: 0, reveilEquipe: 0 };
   for (let g = 0; g < 30; g++) {
     const r = new Moteur(avecCarte('siecle', 4), ia(4), `siecle-${g}`).jouerJusquAuBout();
     // Pioche de deux cartes : la seconde carte du Siècle n'existe pas, deux cartes gagnées en tout.
@@ -197,13 +197,6 @@ console.log('\nCartes Tornade');
       // Après le vol, le premier gagnant n'a plus rien pour la manche 4.
       vole = true;
     }
-    const j = new Moteur({ ...configParDefaut(4), cartes: ['chauffe', 'paisible', 'jalouse'], melangerCartes: false }, ia(4), `jal-${g}`);
-    while (!j.termine && j.manche < 3) j.avancerJusqua(j.now + 500);
-    if (!j.termine) {
-      const meneur = j.statsManches[1].vainqueur;
-      const autre = meneur === 'bleu' ? 'jaune' : 'bleu';
-      if (meneur && j.statsManches[0].vainqueur === meneur) jalouse = j.suiviAbris(meneur).total === 3 && j.suiviAbris(autre).total === 2;
-    }
     for (const id of ['mega', 'sommeil', 'reveilEquipe']) {
       const x = new Moteur(avecCarte(id, 4), ia(4), `combo-${id}-${g}`).jouerJusquAuBout();
       combos[id] += x.statsManches[1] ? x.statsManches[1].comboCarte : 0;
@@ -211,7 +204,6 @@ console.log('\nCartes Tornade');
   }
   verifier('Siècle : pas de seconde carte quand la pioche est vide', double);
   verifier('Chapardeuse : la partie va au bout avec un vol possible', vole);
-  verifier('Jalouse : un Abri de plus pour l’équipe en tête', jalouse);
   verifier('les combinaisons de carte sortent (Sommeil, Réveil)', combos.sommeil > 0 && combos.reveilEquipe > 0,
     JSON.stringify(combos));
   // Siècle et cartes doubles avec une vraie pioche.
@@ -223,7 +215,7 @@ console.log('\nCartes Tornade');
   while (!v.termine && v.manche < 3) v.avancerJusqua(v.now + 500);
   verifier('Tornade de Vaches : double pour les Bleus seulement',
     gagnees(v, v.statsManches[1].vainqueur === 'bleu' ? 2 : 1));
-  verifier('toutes les cartes ont un nom et un texte', CARTES.every((x) => x.nom && x.texte) && CARTES.length === 19);
+  verifier('toutes les cartes ont un nom et un texte', CARTES.every((x) => x.nom && x.texte) && CARTES.length === 18);
 }
 
 // ── 5 bis. Les six Tornades de décembre ──────────────────────────────────────

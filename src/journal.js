@@ -2,6 +2,13 @@
 // Versions ; `node scripts/version.mjs <version> "note" …` y ajoute une entrée.
 export const CHANGELOG = [
   {
+    version: '2.21',
+    date: '20/12/2026',
+    notes: [
+      "La Tornade Jalouse est retirée : la Tornade à la Noix fait la même chose, avec le texte imprimé. Le journal de la table dit désormais, en début de manche, quelle équipe a un nombre de jetons à sauver modifié par la carte du jour (à la Noix, Injuste, d’Équilibrage).",
+    ],
+  },
+  {
     version: '2.20',
     date: '18/12/2026',
     notes: [

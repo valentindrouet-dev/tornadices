@@ -1,5 +1,5 @@
-import { demarrer } from './ui/app.js?v=2.20';
-import { VERSION } from './version.js?v=2.20';
+import { demarrer } from './ui/app.js?v=2.21';
+import { VERSION } from './version.js?v=2.21';
 
 demarrer(document.getElementById('app'));
 

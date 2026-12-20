@@ -8,12 +8,12 @@
 // jamais son lot sans combinaison. Un lot qui arrive chez un joueur qui en
 // tient déjà un le force à passer le sien : c'est le tourbillon.
 
-import { makeRng } from './rng.js?v=2.20';
+import { makeRng } from './rng.js?v=2.21';
 import {
   CARTES_PAR_ID, PROFILS_IA, PROFIL_HUMAIN, profilIA, placement, comboServie,
   requisCarte, nomDansPhrase, PRIORITE_COMBOS, SYMBOLE_FIGE,
-} from './config.js?v=2.20';
-import { MOTS, cri } from './themes.js?v=2.20';
+} from './config.js?v=2.21';
+import { MOTS, cri } from './themes.js?v=2.21';
 
 // Le symbole qu'il faut garder pour viser chaque combinaison de base.
 const SYMBOLE_DE_COMBO = { reveil: 'soleil', abri: 'grange', sommeil: 'lune', envol: 'tornade' };
@@ -142,15 +142,14 @@ export class Moteur {
       j.planifie = false; j.fige = false; j.departEnAttente = null; j.objectif = null;
     }
     // Les Jetons Équipe reviennent sur la carte Tornade, au nombre que la carte
-    // du jour ajuste : Jalouse (seule en tête +1), à la Noix (en tête +1),
+    // du jour ajuste : à la Noix (en tête +1),
     // Injuste (dernières −1, au moins 1), d'Équilibrage (joueur seul +1).
     const p = this.passif;
-    const meneur = p.abriMeneur ? this._seulEnTete() : null;
     const tete = p.jetonsMeneurs ? this._extremes('max') : [];
     const queue = p.jetonsDerniers || p.derniersEveilles ? this._extremes('min') : [];
     for (const e of Object.values(this.equipes)) {
       e.abris = 0;
-      let n = (e.id === 'vert' ? this.cfg.jetonsVert : this.cfg.jetons) + (e === meneur ? p.abriMeneur : 0);
+      let n = e.id === 'vert' ? this.cfg.jetonsVert : this.cfg.jetons;
       if (tete.includes(e)) n += p.jetonsMeneurs;
       if (p.jetonsDerniers && queue.includes(e)) n += p.jetonsDerniers;
       if (p.jetonsVert && e.id === 'vert') n += p.jetonsVert;
@@ -165,9 +164,13 @@ export class Moteur {
     }
     this._log(`Manche ${this.manche} — ${this.carte ? this.carte.nom : 'sans carte'} · sens `
       + (this.sens > 0 ? 'horaire' : 'antihoraire'), 'manche');
-    if (meneur) {
-      this._log(`${nomDansPhrase(meneur.id).Le} ${nomDansPhrase(meneur.id).v('mène', 'mènent')} : `
-        + 'un Jeton Équipe de plus à récupérer.', 'manche');
+    // Ce que la carte du jour change au nombre de jetons à sauver, dit au journal.
+    for (const e of Object.values(this.equipes)) {
+      const base = e.id === 'vert' ? this.cfg.jetonsVert : this.cfg.jetons;
+      if (e.objectif !== base) {
+        const nom = nomDansPhrase(e.id);
+        this._log(`${nom.Le} ${nom.v('doit', 'doivent')} sauver ${e.objectif} jeton${e.objectif > 1 ? 's' : ''} à cette manche.`, 'manche');
+      }
     }
     if (this.onDebutManche) this.onDebutManche({ manche: this.manche, carte: this.carte, porteurs, premiere });
     for (const pid of porteurs) this._planifier(pid);
@@ -198,14 +201,6 @@ export class Moteur {
     const cible = sens === 'max' ? Math.max(...nb) : Math.min(...nb);
     if (sens === 'max' && cible === 0) return [];
     return equipes.filter((e) => e.cartes.length === cible);
-  }
-
-  /** L'équipe seule en tête aux cartes, ou rien en cas d'égalité. */
-  _seulEnTete() {
-    const equipes = Object.values(this.equipes);
-    const max = Math.max(...equipes.map((e) => e.cartes.length));
-    const tete = equipes.filter((e) => e.cartes.length === max);
-    return max > 0 && tete.length === 1 ? tete[0] : null;
   }
 
   /** L'équipe « perdante » que désigne le Cow-boy : celle qui a le moins de cartes. */

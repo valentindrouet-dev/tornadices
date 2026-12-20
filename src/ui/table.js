@@ -4,18 +4,18 @@
 // image, mais chaque bloc ne se reconstruit que si son contenu a changé : sans
 // cela les boutons seraient remplacés entre l'appui et le relâchement du clic.
 
-import { h, remplacer, duree, vider } from './dom.js?v=2.20';
+import { h, remplacer, duree, vider } from './dom.js?v=2.21';
 import {
   faceDe, suiteSymboles, emblemeEquipe, pastilleSymbole, JETONS_EMBLEME, faceCarteSens,
-} from './icons.js?v=2.20';
-import { Moteur } from '../core/engine.js?v=2.20';
-import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.20';
-import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.20';
-import { ajouterHistorique, store } from './store.js?v=2.20';
-import { enregistrerPartie } from './resultats.js?v=2.20';
-import { aller } from './app.js?v=2.20';
-import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.20';
-import { carteTornadeDessinee } from './carte-tornade.js?v=2.20';
+} from './icons.js?v=2.21';
+import { Moteur } from '../core/engine.js?v=2.21';
+import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.21';
+import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.21';
+import { ajouterHistorique, store } from './store.js?v=2.21';
+import { enregistrerPartie } from './resultats.js?v=2.21';
+import { aller } from './app.js?v=2.21';
+import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.21';
+import { carteTornadeDessinee } from './carte-tornade.js?v=2.21';
 
 let moteur = null;
 let vitesse = 1;

@@ -116,8 +116,6 @@ export const CARTES = [
   // Carte de table : le site ne peut pas l'arbitrer, la manche se joue normalement.
   { id: 'silencieuse', nom: 'Tornade Silencieuse',
     texte: 'Interdit de parler : un joueur qui parle passe immédiatement son lot', physique: true },
-  { id: 'jalouse', nom: 'Tornade Jalouse', texte: 'L’équipe qui mène doit réussir 1 Abri de plus',
-    passif: { abriMeneur: 1 } },
   // Les « équipes » ci-dessous comptent aussi le joueur seul (Cow-boy / Docteur).
   // À égalité, toutes les équipes à égalité sont concernées.
   { id: 'equilibrage', nom: 'Tornade d’Équilibrage', texte: 'Le Cow-Boy doit sauver +1 Jeton',

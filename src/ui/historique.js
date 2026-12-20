@@ -1,10 +1,10 @@
 // Historique des parties réellement jouées à la table.
 
-import { h, remplacer, dureeLongue, nombre, telecharger } from './dom.js?v=2.20';
-import { historique, viderHistorique, historiqueCSV } from './store.js?v=2.20';
-import { EQUIPES } from '../core/config.js?v=2.20';
-import { aller } from './app.js?v=2.20';
-import { dernierePartie } from './resultats.js?v=2.20';
+import { h, remplacer, dureeLongue, nombre, telecharger } from './dom.js?v=2.21';
+import { historique, viderHistorique, historiqueCSV } from './store.js?v=2.21';
+import { EQUIPES } from '../core/config.js?v=2.21';
+import { aller } from './app.js?v=2.21';
+import { dernierePartie } from './resultats.js?v=2.21';
 
 /** Le vainqueur d'une partie de l'historique. */
 function badgeVainqueur(p) {
