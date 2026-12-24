@@ -2,9 +2,9 @@
 // Pour donner un portrait à un personnage, posez son image dans assets/lore/
 // et inscrivez-la dans PORTRAITS, sous l'identifiant du personnage.
 
-import { h } from './dom.js?v=2.21';
-import { VERSION } from '../version.js?v=2.21';
-import { plancheInspiration } from './planche.js?v=2.21';
+import { h } from './dom.js?v=2.22';
+import { VERSION } from '../version.js?v=2.22';
+import { plancheInspiration } from './planche.js?v=2.22';
 
 const PORTRAITS = {};
 

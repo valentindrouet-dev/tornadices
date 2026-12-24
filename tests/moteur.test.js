@@ -257,19 +257,39 @@ console.log('\nTornades d’Équilibrage, Frénétique, à la Noix, Hurlante, So
   verifier('Injuste : les dernières sauvent un jeton de moins, jamais moins d’un', injuste);
   verifier('Soporifique : les dernières commencent réveillées', sopo && essais > 5);
 
-  // Frénétique : jamais plus de deux dés relancés à la fois, hors lot neuf.
+  // Frénétique : exactement deux dés par relance (hors lot neuf), tant que deux
+  // dés au moins ne sont pas des tornades.
   const f = enManche2('frenetique', 4, 'fren');
   let deux = true, vus = 0;
   const lancer = f._demarrerLancer.bind(f);
   f._demarrerLancer = (j, idx) => {
-    const neuf = j.lots[0] && j.lots[0].des.some((d) => d.sym === null);
+    const lot = j.lots[0];
+    const neuf = lot && lot.des.some((d) => d.sym === null);
+    const avant = lot ? lot.des.filter((d) => d.roule).length : 0;
+    const horsTornades = lot ? lot.des.filter((d) => !d.verrou).length : 0;
     const res = lancer(j, idx);
-    const n = j.lots[0] ? j.lots[0].des.filter((d) => d.roule).length : 0;
-    if (!neuf && res) { vus++; if (n > 2) deux = false; }
+    if (!neuf && res) {
+      vus++;
+      if (lot.des.filter((d) => d.roule).length - avant !== Math.min(2, horsTornades)) deux = false;
+    }
     return res;
   };
   f.jouerJusquAuBout();
-  verifier('Frénétique : deux dés à la fois au plus', deux && vus > 20);
+  verifier('Frénétique : exactement deux dés par relance', deux && vus > 20);
+
+  // Le cas vécu : 2 tornades, 2 soleils et un dé libre ; on ne désigne que ce dé
+  // (Espace avec « ne pas relancer les Soleils ») : un soleil part avec lui.
+  const specH = ia(4); specH[0] = { nom: 'Moi', type: 'humain' };
+  const fh = new Moteur(avecCarte('frenetique', 4), specH, 'fren-humain');
+  while (!fh.termine && (fh.manche < 2 || !fh.joueurs[0].lots.length)) fh.avancerJusqua(fh.now + 200);
+  const moi = fh.joueurs[0];
+  const lotH = moi.lots[0];
+  ['tornade', 'tornade', 'soleil', 'soleil', 'lune'].forEach((sym, i) => Object.assign(lotH.des[i], { sym, verrou: sym === 'tornade', roule: false }));
+  lotH.lance = true; moi.fige = false; moi.departEnAttente = null;
+  fh.lancerHumain(0, [4]);
+  const partis = lotH.des.map((d, i) => (d.roule ? i : -1)).filter((i) => i >= 0);
+  verifier('Frénétique : un seul dé désigné, un second part d’office', partis.length === 2 && partis.includes(4) && partis.some((i) => i === 2 || i === 3),
+    JSON.stringify(partis));
 
   // Hurlante : un jeton sauvé qui ne finit pas la manche rendort le joueur.
   let rendormi = 0, reste = true;

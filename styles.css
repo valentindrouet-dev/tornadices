@@ -332,6 +332,8 @@ input:focus, select:focus { outline: 2px solid rgba(30, 131, 204, .35); outline-
   100% { transform: rotate(360deg) scale(1); }
 }
 .de--cliquable { cursor: pointer; }
+/* Choisi pour une paire à relancer (Tornade Frénétique). */
+.de--choisi { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--accent), 0 8px 14px rgba(20, 60, 110, .25); }
 .de--cliquable:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 0 3px var(--accent-bord); }
 .etat-depart { color: var(--accent-fonce); font-weight: 700; }
 .de--inconnu { opacity: .8; }

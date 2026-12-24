@@ -1,19 +1,19 @@
 // Laboratoire d'équilibrage : des milliers de parties jouées par le moteur de
 // la table, avec les règles du réglage actif, et ce qu'on peut en conclure.
 
-import { h, remplacer, pourcent, nombre, dureeLongue, telecharger } from './dom.js?v=2.21';
-import { emblemeEquipe, suiteSymboles } from './icons.js?v=2.21';
-import { store } from './store.js?v=2.21';
-import { aller } from './app.js?v=2.21';
-import { randomSeed, makeRng } from '../core/rng.js?v=2.21';
-import { creerCampagne, SCHEMA_RESULTAT } from '../core/sim.js?v=2.21';
-import { probaLancerUnique, courseAvecGarde, loiDuDe } from '../core/proba.js?v=2.21';
+import { h, remplacer, pourcent, nombre, dureeLongue, telecharger } from './dom.js?v=2.22';
+import { emblemeEquipe, suiteSymboles } from './icons.js?v=2.22';
+import { store } from './store.js?v=2.22';
+import { aller } from './app.js?v=2.22';
+import { randomSeed, makeRng } from '../core/rng.js?v=2.22';
+import { creerCampagne, SCHEMA_RESULTAT } from '../core/sim.js?v=2.22';
+import { probaLancerUnique, courseAvecGarde, loiDuDe } from '../core/proba.js?v=2.22';
 import {
   EQUIPES, PROFILS_IA, CARTES_PAR_ID, SYMBOLES, ORDRE_SYMBOLES, configDepuis, placement, requisCarte,
   tailleRequis,
-} from '../core/config.js?v=2.21';
-import { barreProfils, reglagesCourants, nomActif } from './profils.js?v=2.21';
-import { nombresJoueursPermis, joueursDansBornes, nomParDefaut, ecartsAuxOfficielles } from './reglages.js?v=2.21';
+} from '../core/config.js?v=2.22';
+import { barreProfils, reglagesCourants, nomActif } from './profils.js?v=2.22';
+import { nombresJoueursPermis, joueursDansBornes, nomParDefaut, ecartsAuxOfficielles } from './reglages.js?v=2.22';
 
 const PARTIES = [200, 1000, 5000, 20000];
 const etat = { onglet: 'simulation', enCours: null };

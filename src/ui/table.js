@@ -4,18 +4,18 @@
 // image, mais chaque bloc ne se reconstruit que si son contenu a changé : sans
 // cela les boutons seraient remplacés entre l'appui et le relâchement du clic.
 
-import { h, remplacer, duree, vider } from './dom.js?v=2.21';
+import { h, remplacer, duree, vider } from './dom.js?v=2.22';
 import {
   faceDe, suiteSymboles, emblemeEquipe, pastilleSymbole, JETONS_EMBLEME, faceCarteSens,
-} from './icons.js?v=2.21';
-import { Moteur } from '../core/engine.js?v=2.21';
-import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.21';
-import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.21';
-import { ajouterHistorique, store } from './store.js?v=2.21';
-import { enregistrerPartie } from './resultats.js?v=2.21';
-import { aller } from './app.js?v=2.21';
-import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.21';
-import { carteTornadeDessinee } from './carte-tornade.js?v=2.21';
+} from './icons.js?v=2.22';
+import { Moteur } from '../core/engine.js?v=2.22';
+import { EQUIPES, PRIORITE_COMBOS, requisCarte, nomDansPhrase } from '../core/config.js?v=2.22';
+import { MOTS, themeActuel, personnageParId } from '../core/themes.js?v=2.22';
+import { ajouterHistorique, store } from './store.js?v=2.22';
+import { enregistrerPartie } from './resultats.js?v=2.22';
+import { aller } from './app.js?v=2.22';
+import { jouerSon, eveillerSons, sonsActifs, reglerSons } from './sons.js?v=2.22';
+import { carteTornadeDessinee } from './carte-tornade.js?v=2.22';
 
 let moteur = null;
 let vitesse = 1;
@@ -501,6 +501,7 @@ export function vueTable() {
   function toutRelancer(j) {
     const lot = j.lots[0];
     if (!lot) return false;
+    choisis.delete(j.id);
     const garde = j.eveille ? (aide.abris && 'grange') : (aide.soleils && 'soleil');
     if (!garde || lot.des.some((d) => d.sym === null)) return moteur.lancerHumain(j.id, null);
     const autres = lot.des.map((d, i) => i).filter((i) => !lot.des[i].verrou && !lot.des[i].roule && lot.des[i].sym !== garde);
@@ -856,15 +857,44 @@ export function vueTable() {
     return dx < 0 ? 'gauche' : 'droite';
   }
 
+  // Tornade Frénétique : les dés se relancent par paires. Un clic choisit un
+  // dé, le second relance la paire. Le choix en cours, par joueur et par lot :
+  const choisis = new Map();   // pid → { lot, des: Set }
+  /** Combien de dés une relance doit compter sous la carte du jour (0 : libre). */
+  const relanceImposee = (lot) => {
+    // Un lot neuf part en entier, quoi qu'on désigne.
+    if (lot.des.some((d) => d.sym === null)) return 0;
+    const n = moteur.passif.relanceMax || 0;
+    return n > 1 ? Math.min(n, lot.des.filter((d) => !d.verrou).length) : 0;
+  };
+  /** Les dés choisis encore valables : même lot, ni figés ni en l'air. */
+  function choixDe(j, lot) {
+    const c = choisis.get(j.id);
+    if (!c || c.lot !== lot) return new Set();
+    for (const i of [...c.des]) if (lot.des[i].verrou || lot.des[i].roule) c.des.delete(i);
+    return c.des;
+  }
+  function cliquerDe(j, lot, i) {
+    const voulu = relanceImposee(lot);
+    if (voulu < 2) { moteur.lancerHumain(j.id, [i]); return; }
+    const sel = choixDe(j, lot);
+    if (sel.has(i)) sel.delete(i); else sel.add(i);
+    choisis.set(j.id, { lot, des: sel });
+    if (sel.size >= voulu && moteur.lancerHumain(j.id, [...sel])) choisis.delete(j.id);
+    zonePanneaux.dataset.sig = '';   // repeindre le panneau avec le choix
+  }
+
   /** Les dés du joueur, avec la glissade quand le lot vient d'être remplacé. */
   function zoneDesPanneau(j, lot, peutAgir) {
+    const sel = choixDe(j, lot);
     const rangee = h('div.des-panneau',
       ...lot.des.map((d, i) => {
         const de = faceDe(d.sym, { verrou: d.verrou, taille: 'grand', roule: d.roule });
         if (peutAgir && !d.verrou && !d.roule) {
           de.classList.add('de--cliquable');
-          de.title = 'Relancer ce dé';
-          de.onclick = () => moteur.lancerHumain(j.id, [i]);
+          if (sel.has(i)) de.classList.add('de--choisi');
+          de.title = relanceImposee(lot) > 1 ? 'Choisir ce dé pour la paire à relancer' : 'Relancer ce dé';
+          de.onclick = () => cliquerDe(j, lot, i);
         }
         return de;
       }),
@@ -1140,7 +1170,7 @@ export function vueTable() {
     const sig = actifs.map((j) => {
       const lot = j.lots[0];
       const des = lot.des.map((d) => `${d.roule ? 'R' : d.sym}${d.verrou ? '*' : ''}`).join(',');
-      return `${j.id}:${j.eveille}:${j.fige}:${lot.lance}:${des}:${alerteDe(j) || ''}`;
+      return `${j.id}:${j.eveille}:${j.fige}:${lot.lance}:${des}:${alerteDe(j) || ''}:${[...choixDe(j, lot)].join('+')}`;
     }).join('||') + (surMobile() ? '|m' : '|d');
     siChange(zonePanneaux, sig, () => actifs.map((j) => panneau(j)));
   }
@@ -1182,7 +1212,10 @@ export function vueTable() {
         j.fige ? `${combo ? `${combo.nom} ! ` : ''}Le lot part vers votre voisin…`
           : roule && !libres.length ? 'Les dés roulent…'
             : pose || libres.length < lot.des.length
-              ? 'Cliquez un dé pour le relancer, même pendant qu’un autre tourne. '
+              ? (relanceImposee(lot) > 1
+                ? `${moteur.carte.nom} : choisissez ${relanceImposee(lot)} dés, ils partent ensemble ; `
+                  + `${t.libLancer} en relance ${relanceImposee(lot)} d’office. `
+                : 'Cliquez un dé pour le relancer, même pendant qu’un autre tourne. ')
                 + 'Les tornades restent figées. '
                 + 'Une combinaison formée est jouée aussitôt, puis le lot passe.'
               : 'Lancez le lot pour commencer.'),

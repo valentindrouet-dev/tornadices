@@ -2,6 +2,14 @@
 // Versions ; `node scripts/version.mjs <version> "note" …` y ajoute une entrée.
 export const CHANGELOG = [
   {
+    version: '2.22',
+    date: '24/12/2026',
+    notes: [
+      "Tornade Frénétique corrigée : on relance exactement 2 dés à chaque fois, tant que le lot en a au moins 2 qui ne sont pas des tornades. Si l’on en désigne moins — avec Espace et la case « ne pas relancer les Soleils », par exemple —, un second dé part d’office, même un dé qu’on voulait garder. La Tornade Paisible suit la même règle, un dé à la fois.",
+      "À la table, sous la Frénétique, un premier clic choisit un dé (il se soulève), le second relance la paire ; Espace en relance deux d’office. Les IA suivent la même règle.",
+    ],
+  },
+  {
     version: '2.21',
     date: '20/12/2026',
     notes: [

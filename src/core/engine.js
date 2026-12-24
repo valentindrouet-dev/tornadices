@@ -8,12 +8,12 @@
 // jamais son lot sans combinaison. Un lot qui arrive chez un joueur qui en
 // tient déjà un le force à passer le sien : c'est le tourbillon.
 
-import { makeRng } from './rng.js?v=2.21';
+import { makeRng } from './rng.js?v=2.22';
 import {
   CARTES_PAR_ID, PROFILS_IA, PROFIL_HUMAIN, profilIA, placement, comboServie,
   requisCarte, nomDansPhrase, PRIORITE_COMBOS, SYMBOLE_FIGE,
-} from './config.js?v=2.21';
-import { MOTS, cri } from './themes.js?v=2.21';
+} from './config.js?v=2.22';
+import { MOTS, cri } from './themes.js?v=2.22';
 
 // Le symbole qu'il faut garder pour viser chaque combinaison de base.
 const SYMBOLE_DE_COMBO = { reveil: 'soleil', abri: 'grange', sommeil: 'lune', envol: 'tornade' };
@@ -441,9 +441,19 @@ export class Moteur {
       if ((premier && d.sym === null) || !indices || !indices.length || indices.includes(i)) cible.push(i);
     });
     if (!cible.length) return false;
-    // Tornade Paisible : un seul dé à la fois.
-    // Tornade Paisible : un dé à la fois ; Frénétique : deux par deux.
-    if (this.passif.relanceMax && !premier) cible = cible.slice(0, this.passif.relanceMax);
+    // Tornade Paisible : un dé à la fois ; Frénétique : deux par deux, ni plus
+    // ni moins. Il faut relancer exactement ce nombre de dés tant que le lot en
+    // a assez hors tornades : si le joueur en désigne moins, le moteur complète
+    // avec d'autres dés libres, même ceux qu'il voulait garder. Si certains
+    // roulent encore, on attend qu'ils retombent.
+    const n = this.passif.relanceMax;
+    if (n && !premier) {
+      const libres = lot.des.map((d, i) => i).filter((i) => !lot.des[i].verrou && !lot.des[i].roule);
+      const voulu = Math.min(n, lot.des.filter((d) => !d.verrou).length);
+      if (libres.length < voulu) return false;
+      cible = cible.slice(0, voulu);
+      for (const i of libres) if (cible.length < voulu && !cible.includes(i)) cible.push(i);
+    }
     const duree = Math.max(60, this._varier(this.cfg.dureeLancer * (this.passif.lenteur || 1)));
     for (const i of cible) { lot.des[i].roule = true; lot.des[i].finRoule = this.now + duree; }
     lot.lance = false;
